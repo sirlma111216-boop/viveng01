@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listen Up · 영어 듣기 연습</title>
+<link rel="stylesheet" href="style.css">
+<header><div><button class="brand" onclick="homeAsk()" aria-label="Listen Up 처음으로"><svg viewBox="0 0 40 40" width="38"><rect width="40" height="40" rx="13" fill="#007967"/><path d="M9 23v-4a11 11 0 0 1 22 0v4M10 21v7m20-7v7" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 20v4m4-8v12m4-9v6" stroke="#d4fa80" stroke-width="2.6" stroke-linecap="round"/></svg>Listen Up</button><div id="nav"></div></div></header>
+<main id="app"></main>
+<dialog id="ask"><h2>연습을 종료할까요?</h2><p>이번 세트의 풀이 기록이 사라집니다.</p><div class="row"><button onclick="ask.close()">계속 풀기</button><button class="primary" onclick="ask.close();home()">종료하기</button></div></dialog>
+<audio id="player" preload="auto"></audio>
+<script src="bank.js"></script><script src="app.js"></script></html>
