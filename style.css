@@ -2,3 +2,9 @@
 @media(max-width:900px){.layout{display:block;padding-top:15px}aside{position:static;max-height:none;overflow:visible;margin-bottom:16px}nav,.sideTools small,.progress b{display:none}select{display:block;max-width:100%;flex:1}.progress{width:100%}.progress div{float:right}progress{width:81%;margin:9px 0 16px}aside{display:flex;flex-wrap:wrap;gap:6px}.sideTools{margin:0;padding:0;border:0}.sideTools button{font-size:13px}.hero svg{opacity:.45}.hero p,.hero h1{max-width:92%}}
 @media(max-width:600px){.panel,.hero,.write,figure{padding:19px}.hero svg{display:none}.hero p,.hero h1{max-width:100%}.pair{grid-template-columns:1fr;gap:8px}.mast{justify-content:center}h1{font-size:25px}.bottom{gap:8px}.bottom button{padding:8px}.bottom label{order:-1;width:100%}body{font-size:15px}.route{gap:6px;font-size:13px}select{font-size:13px;padding:8px}.sideTools button{padding:9px}}
 @media print{body{background:white;font-size:11pt}.mast div,aside,.bottom,button,.btn,audio,dialog,#toast,footer{display:none!important}.layout,section{display:block}section{break-before:page}section:first-child{break-before:auto}.hero,.hero p,.hero .eyebrow{background:white;color:black}.hero svg{display:none}figure,.pair,.write{break-inside:avoid}figure img{max-height:320px}.panel,.write,figure{padding:12px}textarea{display:none}pre{font-size:10pt}details{display:block}}
+
+.goal summary{font-size:16px;line-height:1.65;padding:13px 0}
+.goal summary span{color:#066c75;display:inline-block}
+.goal[open] p{padding:0 16px 12px;margin:0}
+#myGoal{white-space:pre-wrap}
+#openSite{margin-bottom:8px}
