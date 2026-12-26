@@ -292,3 +292,46 @@ fetch('/data/bank.json').then(r=>r.json()).then(b=>{if(b.items.length!==136)thro
   if(enabled&&!listening()&&!music.ended){enabled=false;render()}
  })
 })()
+;(()=>{
+ const toggle=document.getElementById('clickFx')
+ let enabled=true,ctx
+ try{enabled=localStorage.getItem('guilClickFx')!=='off'}catch{}
+ function update(){
+  toggle.textContent=enabled?'효과음 켬':'효과음 끔'
+  toggle.setAttribute('aria-pressed',String(enabled))
+ }
+ update()
+ function sound(kind){
+  if(!enabled||!window.AudioContext||[...document.querySelectorAll('main audio')].some(a=>!a.paused))return
+  try{
+   ctx??=new AudioContext()
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+   const now=ctx.currentTime
+   function tap(hz,delay,length){
+    const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay
+    o.frequency.setValueAtTime(hz,t)
+    o.frequency.exponentialRampToValueAtTime(hz*.84,t+length)
+    g.gain.setValueAtTime(0,t)
+    g.gain.linearRampToValueAtTime(.038,t+.005)
+    g.gain.exponentialRampToValueAtTime(.0001,t+length)
+    o.connect(g).connect(ctx.destination)
+    o.start(t);o.stop(t+length)
+   }
+   if(kind==='step'){tap(420,0,.06);tap(590,.05,.09)}
+   else if(kind==='copy')tap(690,0,.115)
+   else tap(490,0,.07)
+  }catch{}
+ }
+ toggle.onclick=()=>{
+  enabled=!enabled
+  update()
+  try{localStorage.setItem('guilClickFx',enabled?'on':'off')}catch{}
+  if(enabled)sound()
+ }
+ document.addEventListener('click',event=>{
+  const el=event.target.closest('button,a,summary,input[type=checkbox],figure img')
+  if(!el||el===toggle||el.id==='music'||el.disabled)return
+  sound(el.matches('a[href^="#"]')?'step':el.matches('.copy,#copyPlan,[data-example]')?'copy':'tap')
+ },true)
+ document.querySelector('aside select').addEventListener('change',()=>sound('step'))
+})()

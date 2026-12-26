@@ -27,3 +27,8 @@
 #cafe{display:none}
 @media(max-width:850px){.mast div{justify-content:center;gap:6px}.mast a,#music{font-size:13px;margin:0;padding:8px 5px;min-width:0}}
 @media(max-width:380px){.mast a,#music{font-size:12px;padding:7px 3px}}
+#clickFx{white-space:nowrap;font-weight:700;font-size:14px}
+#clickFx[aria-pressed=true]{color:#086c70;border-color:#9ccbc7;background:#f0faf9}
+@media(max-width:990px){.mast{justify-content:center}.mast div{justify-content:center}}
+@media(max-width:600px){.mast div{display:grid;grid-template-columns:1fr 1fr;width:100%;text-align:center}.mast div>*{font-size:13px;padding:6px;margin:0}#clickFx{font-size:13px}}
+@media print{.mast div{display:none!important}}
