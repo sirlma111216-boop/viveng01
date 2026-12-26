@@ -14,6 +14,12 @@ export default {
   }
   if(url.pathname.startsWith('/pack'))return new Response(null,{status:404})
   const res=await env.ASSETS.fetch(req)
+  if(url.pathname==='/Guil-English.pdf' && res.ok){
+   const pdf=new Response(res.body,res)
+   pdf.headers.set('Content-Type','application/pdf')
+   pdf.headers.set('Content-Disposition',`attachment; filename="Guil-English.pdf"; filename*=UTF-8''${encodeURIComponent('구일고등학교-영어과-연수교안.pdf')}`)
+   return pdf
+  }
   if(!url.pathname.startsWith('/data/'))return res
   let result=new Response(res.body,res)
   for(const [k,v] of Object.entries(cors))result.headers.set(k,v)
