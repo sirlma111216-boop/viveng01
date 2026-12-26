@@ -21,3 +21,9 @@
 .detective .original{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f7fc;padding:16px;border-radius:12px;margin:10px 0;line-height:1.8}
 .caseStep{border-top:1px solid #dce6ef;padding:14px 0;break-inside:avoid}
 .detective details[open]{padding-bottom:12px}
+#music{white-space:nowrap;font-weight:700;color:#086c70;border-color:#9ccbc7;background:#f0faf9;min-width:110px}
+#music[aria-pressed=true]{background:#086c70;color:white;border-color:#086c70}
+#music:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+#cafe{display:none}
+@media(max-width:850px){.mast div{justify-content:center;gap:6px}.mast a,#music{font-size:13px;margin:0;padding:8px 5px;min-width:0}}
+@media(max-width:380px){.mast a,#music{font-size:12px;padding:7px 3px}}

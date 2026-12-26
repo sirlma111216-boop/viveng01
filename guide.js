@@ -257,3 +257,38 @@ let closed=[]
 onbeforeprint=()=>{closed=all('details:not([open])');closed.forEach(d=>d.open=true);all('img').forEach(i=>i.loading='eager')}
 onafterprint=()=>closed.forEach(d=>d.open=false)
 fetch('/data/bank.json').then(r=>r.json()).then(b=>{if(b.items.length!==136)throw Error();$('#bankStatus').textContent='✓ 연결 확인 · 기출 136문항과 변형 136문항'}).catch(()=>$('#bankStatus').textContent='자료를 불러오지 못했습니다. 네트워크를 확인하세요.')
+;(()=>{
+ const button=document.getElementById('music')
+ const music=document.getElementById('cafe')
+ music.volume=0.32
+ let enabled=false
+ const listening=()=>Array.from(document.querySelectorAll('audio')).some(a=>a!==music&&!a.paused&&!a.ended)
+ function render(){
+  button.setAttribute('aria-pressed',String(enabled))
+  button.textContent=!enabled?'♫ 음악 켜기':listening()?'♫ 음악 대기':'Ⅱ 음악 끄기'
+  button.title=enabled?(listening()?'듣기 종료 후 자동 재개 · 누르면 끄기':'카페 재즈 일시정지'):'카페 재즈 25분 반복 재생'
+ }
+ function sync(){
+  render()
+  if(!enabled||listening()){music.pause();return}
+  if(music.paused)music.play().catch(err=>{
+   if(err.name==='AbortError'||!enabled||listening())return
+   enabled=false
+   render()
+   notify('음악을 재생할 수 없습니다. 잠시 후 다시 켜 주세요.')
+  })
+ }
+ button.addEventListener('click',()=>{
+  enabled=!enabled
+  if(enabled&&music.error)music.load()
+  sync()
+ })
+ for(const name of ['play','pause','ended','emptied']){
+  document.addEventListener(name,event=>{
+   if(event.target instanceof HTMLAudioElement&&event.target!==music)sync()
+  },true)
+ }
+ music.addEventListener('pause',()=>{
+  if(enabled&&!listening()&&!music.ended){enabled=false;render()}
+ })
+})()
