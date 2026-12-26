@@ -25,23 +25,28 @@ function toggleEffects(){
  showEffects()
  if(audio.paused)cue()
 }
-function cue(advance=false){
+function cue(kind='select'){
  if(!fxEnabled||!window.AudioContext)return
  try{
   const ctx=fxContext??=new window.AudioContext()
   if(ctx.state==='suspended')ctx.resume().catch(()=>{})
   const t=ctx.currentTime
-  function tap(delay,hz,end,duration,level){
+  function tap(delay,hz,end,duration,level,attack=.003){
    const start=t+delay,o=ctx.createOscillator(),g=ctx.createGain()
    o.frequency.setValueAtTime(hz,start)
    o.frequency.exponentialRampToValueAtTime(end,start+duration)
    g.gain.setValueAtTime(0,start)
-   g.gain.linearRampToValueAtTime(level,start+.003)
+   g.gain.linearRampToValueAtTime(level,start+attack)
    g.gain.exponentialRampToValueAtTime(.0001,start+duration)
    o.connect(g).connect(ctx.destination)
    o.start(start);o.stop(start+duration)
   }
-  if(advance){
+  if(kind==='correct'){
+   tap(0,590,587,.17,.044,.008)
+   tap(.073,785,784,.24,.039,.01)
+  }else if(kind==='retry'){
+   tap(0,370,345,.135,.031,.012)
+  }else if(kind==='advance'){
    tap(0,455,410,.046,.047)
    tap(.045,665,620,.069,.044)
   }else tap(0,565,325,.055,.052)
@@ -106,7 +111,7 @@ function sample(){
  return out
 }
 let firstRound=[]
-function start(items){if(!items){cue(true);firstRound=[]}queue=items||sample();index=0;playing=true;rec=[];render()}
+function start(items){if(!items){cue('advance');firstRound=[]}queue=items||sample();index=0;playing=true;rec=[];render()}
 const current=()=>queue[index]
 function render(){
  stage=1;done=false;miss=[];audio.pause();let d=current()
@@ -148,8 +153,8 @@ function tick(){
 }
 function answer(v){
  if(done||miss.includes(v))return
- cue()
  let d=current(),buttons=Array.from($('answers').children)
+ cue(v===d.key?'correct':'retry')
  if(v===d.key){
  done=true;audio.pause();rec.push({d,miss:[...miss]});buttons.forEach(b=>b.disabled=true);buttons[v-1].classList.add('right');panel();tick()
  }else{
@@ -201,7 +206,7 @@ function transform(d){
  opts.splice(index,0,correct)
  return {...d,title:v.title,opts,key:index+1,review:true}
 }
-function next(){if(!done)return;cue(true);if(++index<queue.length)return render()
+function next(){if(!done)return;cue('advance');if(++index<queue.length)return render()
  if(!firstRound.length&&rec.some(r=>r.miss.length)){firstRound=rec;return start(rec.filter(r=>r.miss.length).map(r=>transform(r.d)))}
  playing=false;audio.pause();nav.textContent=label()
  let initial=firstRound.length?firstRound:rec, count=initial.filter(r=>!r.miss.length).length
