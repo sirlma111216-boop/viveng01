@@ -5,3 +5,8 @@ blockquote{background:#eef7f4;border-left:3px solid #008877;margin:13px 0;paddin
 #script.focus-word .read{background:transparent;color:#192e30;opacity:.14}
 .solution .reason,details .reason{color:#123f39;font-weight:600}.solution blockquote,details blockquote{font:17px/1.6 Arial,sans-serif;word-break:normal}.solution blockquote button{font-size:14px;font-weight:700;padding:4px 0}
 .translation{color:#234742;font:500 16px/1.7 "Malgun Gothic",sans-serif;margin-top:8px;border-top:1px solid #c9e4dd;padding-top:9px;word-break:keep-all}.mistakes{margin:16px 0 0;padding:15px 18px;background:#fff5ef;border-radius:13px}.mistakes h3{margin:0 0 8px;color:#9a4028}.mistake b,.results .mistake b{color:#8e3823;font-size:15px}.mistake p,.solution .mistake p{margin:4px 0;color:#483d38;font-size:15px}.mistake+.mistake{border-top:1px solid #efdcd2;padding-top:12px;margin-top:12px}
+.actions{display:flex;align-items:center;gap:14px}
+#effects{border-radius:12px;border:1px solid var(--line);padding:9px 12px;color:#53696a;font-size:14px;white-space:nowrap}
+#effects[aria-pressed=true]{color:#006554;background:#e6f7f1;border-color:#bae6d8}
+@media(max-width:759px){.actions{gap:6px}#effects{font-size:12px;padding:8px}}
+@media(max-width:520px){header>div{flex-wrap:wrap;height:auto;padding:10px 0;gap:6px}.actions{display:contents}#nav{width:100%;justify-content:space-between}}

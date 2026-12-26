@@ -10,6 +10,44 @@ const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 const stamp=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 const wave=Array.from({length:83},(_,j)=>'<i style="height:'+Math.round(12+80*Math.abs(Math.sin(j*1.4)*Math.cos(j*.19)))+'%"></i>').join('')
 const isHard=d=>[3,6,8,9,10,13,14,15,16,17].includes(d.n)
+// Short, neutral UI cues. Never route speech through the effects context.
+let fxContext,fxEnabled=true
+try{fxEnabled=window.localStorage.getItem('listenUpEffects')!=='off'}catch{}
+function showEffects(){
+ const b=$('effects')
+ if(!b?.setAttribute)return
+ b.setAttribute('aria-pressed',String(fxEnabled))
+ b.textContent=fxEnabled?'효과음 켬':'효과음 끔'
+}
+function toggleEffects(){
+ fxEnabled=!fxEnabled
+ try{localStorage.setItem('listenUpEffects',fxEnabled?'on':'off')}catch{}
+ showEffects()
+ if(audio.paused)cue()
+}
+function cue(advance=false){
+ if(!fxEnabled||!window.AudioContext)return
+ try{
+  const ctx=fxContext??=new window.AudioContext()
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+  const t=ctx.currentTime
+  function tap(delay,hz,end,duration,level){
+   const start=t+delay,o=ctx.createOscillator(),g=ctx.createGain()
+   o.frequency.setValueAtTime(hz,start)
+   o.frequency.exponentialRampToValueAtTime(end,start+duration)
+   g.gain.setValueAtTime(0,start)
+   g.gain.linearRampToValueAtTime(level,start+.003)
+   g.gain.exponentialRampToValueAtTime(.0001,start+duration)
+   o.connect(g).connect(ctx.destination)
+   o.start(start);o.stop(start+duration)
+  }
+  if(advance){
+   tap(0,455,410,.046,.047)
+   tap(.045,665,620,.069,.044)
+  }else tap(0,565,325,.055,.052)
+ }catch{} // A blocked audio context must never prevent an answer.
+}
+showEffects()
 function homeAsk(){if(playing){audio.pause();$('ask').showModal()}else home()}
 function home(){
  audio.pause();playing=false;nav.innerHTML='<span>전국연합학력평가 · 영어</span>'
@@ -18,8 +56,8 @@ function home(){
  <g fill="#015a50"><rect x="10" y="79" width="44" height="60" rx="20"/><rect x="132" y="79" width="44" height="60" rx="20"/></g><g fill="#15b299"><rect x="31" y="76" width="27" height="66" rx="13"/><rect x="128" y="76" width="27" height="66" rx="13"/></g></g>
  <path d="M194 90H420" stroke="#9bccc1" stroke-dasharray="3 6"/><path d="M224 82v16m13-30v44m13-65v86m13-66v46m13-35v24m13-42v60m13-89v118m13-93v68m13-52v36m13-26v16m13-34v52m13-40v28m13-20v12" stroke="#009780" stroke-width="7" stroke-linecap="round"/><path fill="#edb635" d="M380 7q2 23 23 23-21 2-23 24-2-22-23-24 21 0 23-23M8 20q2 13 14 14-12 2-14 14Q6 36-6 34 6 33 8 20"/></svg></section>
  <section class="card settings"><h2>오늘의 듣기 연습</h2><p>학년과 난이도를 선택해 주세요.</p>
- <h3>학년</h3><div class="row">${[1,2].map(g=>`<button aria-pressed="${grade===g}" onclick="grade=${g};home()">고${g}</button>`).join('')}</div>
- <h3>난이도</h3><div class="row">${levels.map((v,j)=>`<button aria-pressed="${+hard===j}" onclick="hard=${!!j};home()">${v}<span>${j?'추론과 조건 비교':'핵심 정보 파악'}</span></button>`).join('')}</div>
+ <h3>학년</h3><div class="row">${[1,2].map(g=>`<button aria-pressed="${grade===g}" onclick="cue();grade=${g};home()">고${g}</button>`).join('')}</div>
+ <h3>난이도</h3><div class="row">${levels.map((v,j)=>`<button aria-pressed="${+hard===j}" onclick="cue();hard=${!!j};home()">${v}<span>${j?'추론과 조건 비교':'핵심 정보 파악'}</span></button>`).join('')}</div>
  <button class="primary wide" onclick="start()">10문제 시작하기 ${icon('arrow')}</button>
  <div class="caption">대본을 본 문제는 같은 음원의 변형 문제로 한 번 더!</div><div class="caption">${grade===1?'2025·2026':'2026'}년 기출 · ${pool().length}문항 중 10문항</div></section></div>`
 }
@@ -68,7 +106,7 @@ function sample(){
  return out
 }
 let firstRound=[]
-function start(items){if(!items)firstRound=[];queue=items||sample();index=0;playing=true;rec=[];render()}
+function start(items){if(!items){cue(true);firstRound=[]}queue=items||sample();index=0;playing=true;rec=[];render()}
 const current=()=>queue[index]
 function render(){
  stage=1;done=false;miss=[];audio.pause();let d=current()
@@ -110,6 +148,7 @@ function tick(){
 }
 function answer(v){
  if(done||miss.includes(v))return
+ cue()
  let d=current(),buttons=Array.from($('answers').children)
  if(v===d.key){
  done=true;audio.pause();rec.push({d,miss:[...miss]});buttons.forEach(b=>b.disabled=true);buttons[v-1].classList.add('right');panel();tick()
@@ -162,7 +201,7 @@ function transform(d){
  opts.splice(index,0,correct)
  return {...d,title:v.title,opts,key:index+1,review:true}
 }
-function next(){if(!done)return;if(++index<queue.length)return render()
+function next(){if(!done)return;cue(true);if(++index<queue.length)return render()
  if(!firstRound.length&&rec.some(r=>r.miss.length)){firstRound=rec;return start(rec.filter(r=>r.miss.length).map(r=>transform(r.d)))}
  playing=false;audio.pause();nav.textContent=label()
  let initial=firstRound.length?firstRound:rec, count=initial.filter(r=>!r.miss.length).length
