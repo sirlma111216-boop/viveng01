@@ -95,12 +95,89 @@ box('막혔을 때',tips('문항 수가 0이거나 음원이 안 들려요','01�
 '배포 후 확인할 항목과 문제 해결 순서를 준비했습니다.','내 학생에게 맞게 고칠 점 하나를 골라 같은 주소에 반영합니다.','수정 전과 수정 후가 분명히 보이는 요청을 적으세요.','예) 내 앱의 시작 버튼을 오늘의 듣기 10문제로 바꿔 줘.',
 `현재 동작과 문제은행 주소를 그대로 두고 아래 한 가지 수정만 적용해. npm run build 결과와 새로 확인할 항목을 알려 줘. 다음 GitHub 커밋 메시지를 한 줄로 제안해.`]
 ]
+const planFields=[
+ ['name','웹앱 이름','가칭도 좋아요. 예) 한 문장 더'],
+ ['core','가장 중요한 기능','예) 학생 영작을 받고 수정 힌트 주기'],
+ ['tool','바이브코딩 도구','사용할 도구','Google AI Studio'],
+ ['host','배포할 서비스','배포할 사이트','Netlify'],
+ ['story','내가 만들고 싶은 앱을 내 말로 설명하기','예) 고1 학생이 휴대폰으로 영어 일기를 한 문장씩 쓰는 앱을 만들고 싶어요. 첫 화면에는 오늘의 그림과 큰 입력칸이 있으면 좋겠어요. 학생이 확인을 누르면 정답을 먼저 보여 주지 말고 어색한 부분에 밑줄을 그어 주세요. 두 번 고친 뒤에는 처음 문장과 마지막 문장을 나란히 보고 싶어요. 수업이 끝나면 기록을 지울 수 있게 해 주세요.']
+]
+const planningPage=`
+<div class="hero"><div class="eyebrow">STEP 11　/　자율 실습</div><h1>이제 내가 만들고 싶은 앱을<br>설계할 차례입니다</h1><p>지금까지는 강사가 기능과 제작 순서를 정했습니다. 이번에는 내가 수업에서 겪은 문제부터 시작합니다.</p></div>
+`+box('처음부터 단계별 요청을 쓸 필요는 없습니다.',
+ '<p>무엇을 먼저 만들고 언제 검사할지 한 번에 정하기는 어렵습니다. 동료 선생님에게 설명하듯 내 생각을 적으세요. SenGPT에 구현 가능성 검토와 제작 순서 설계를 맡기고, 답변에 담긴 요청을 하나씩 실제로 실행해 봅니다.</p><div class="route">내 아이디어 <span>→</span> SenGPT 검토 <span>→</span> 단계별 제작 <span>→</span> 배포</div>')+`
+<div class="pair"><div><b>강사가 준비한 것</b>아래 다섯 칸을 하나로 합쳐 SenGPT에 보낼 요청문을 만드는 양식입니다.</div><div><b>내가 결정할 것</b>수업에서 필요한 기능과 화면, 사용할 도구와 배포처를 고르세요. 듣기 앱과 전혀 다른 주제도 좋습니다.</div></div>
+<div class="write"><h2>1. 어떤 웹앱을 만들고 싶으세요?</h2>
+<p>기본값은 Google AI Studio와 Netlify입니다. 평소 쓰는 도구와 배포 서비스가 있다면 직접 바꾸세요.</p>
+<div class="ideaFields">`+planFields.map(([k,title,hint],i)=>i===4?
+ '<div class="story"><label for="idea-story">'+title+'</label><p class="muted">누가, 언제, 어떤 기기로 쓰나요? 첫 화면에는 무엇이 보이나요? 버튼을 누르면 무엇이 달라지나요? 필요한 자료, 피드백 방식, 저장할 결과와 예외 상황까지 구체적으로 적어 보세요.</p><textarea id="idea-story" rows="10" required placeholder="'+hint+'"></textarea></div>':
+ '<div><label for="idea-'+k+'">'+title+'</label><input type="text" id="idea-'+k+'" required placeholder="'+hint+'"></div>').join('')+`
+</div><small>이 브라우저에 자동 저장됩니다. 학생 실명·연락처·비밀번호·API 키는 적지 마세요. 작성한 내용은 SenGPT로 자동 전송되지 않습니다.</small></div>
+<div class="panel"><h2>2. SenGPT에서 모델 고르기</h2>
+<p>새 대화 입력창 오른쪽 아래에서 현재 모델 이름을 누르고 제공사를 선택합니다. 가급적 목록에 있는 최신 프론티어 모델을 고르세요.</p>
+<div class="modelPath"><b>현재 모델명 ▾</b> → Anthropic → <b>✓ Claude Opus 5.5</b></div>
+<p>찾아볼 예시로는 Claude Opus 5.5, GPT 6.2 Sol, Gemini 4 Carbon이 있습니다. 실제 목록과 이름은 계정과 시기에 따라 다를 수 있습니다. 예시가 없다면 사용 가능한 최신 고성능 모델을 선택하세요.</p>
+<small>관리자 설정에 따라 선택한 모델과 실제 응답 모델이 다를 수 있습니다. <a href="https://docs.wrks.ai/user-guide/specific-organizations/sengpt" target="_blank" rel="noopener">SenGPT 이용 안내 ↗</a></small></div>
+<div class="panel"><h2>3. 검토 결과를 읽고 한 단계씩 실행하기</h2>`+
+steps('맨 아래 요청문을 복사해 <b>SenGPT</b>에 붙여 넣고 전송하세요.','답변 앞부분에서 구현 가능 여부, 비용, 로그인 조건을 확인하세요. 어려운 기능이 있다면 제안받은 수정안이 내 수업 목표와 맞는지 살펴보세요.','답변에서 <b>1단계 구현 프롬프트만</b> 복사해 Google AI Studio의 새 앱 입력창에 붙여 넣으세요. 다른 도구를 골랐다면 해당 도구에서 시작하세요.','미리보기에서 직접 확인한 뒤 같은 프로젝트에 2단계 요청을 넣습니다. 막히면 오류와 기대한 동작을 먼저 설명하고, 해결 후 다음 단계로 넘어가세요.','선택한 서비스에 배포한 뒤 휴대폰으로 열고 동료에게 핵심 기능을 시연하세요.')+
+link(studio,'Google AI Studio 새 앱')+`</div>
+<div class="write"><h2>4. SenGPT에 보낼 요청문</h2><label for="idea-result">위에서 작성한 내용이 여기에 자동으로 합쳐집니다.</label><textarea id="idea-result" rows="17" readonly></textarea><pre class="ideaPrint"></pre>
+<div class="row"><button class="primary" id="copyPlan">전체 요청문 복사</button>`+link('https://gov.wrks.ai/','SenGPT 열기')+`</div><small id="planHint" aria-live="polite"></small></div>
+<div class="bottom"><a class="btn" href="#10">← 이전</a><label><input id="ideaDone" type="checkbox"> 자율 실습 완료</label><button class="primary finish">내 기록 내려받기</button></div>`
+function ideaPrompt(){
+ const parts=planFields.map(([k,label,,def])=>label+' — '+((state.idea?.[k]??def??'').trim()||'〔직접 입력〕'))
+ return `나는 수업용 웹앱을 직접 만드는 교사입니다. 아래 구상을 바탕으로 내가 선택한 바이브코딩 도구에 한 번에 하나씩 붙여 넣을 한국어 프롬프트를 만들어 주세요.
+
+[나의 구상]
+${parts.join('\n')}
+
+[먼저 할 일 — 구현 가능성 조사]
+코드나 제작 프롬프트를 쓰기 전에 선택한 도구와 배포 서비스의 최신 공식 문서부터 찾아보세요. 확인한 문서 링크와 확인일을 밝히고, 검색할 수 없다면 그 사실과 확인이 필요한 부분을 표시하세요. 확인하지 않은 기능이나 지원 여부를 단정하지 마세요.
+기능별로 바로 가능 / 조건부 가능 / 현재 방식으로 어려움 / 확인 필요를 구분한 표를 작성하세요. 미리보기와 실제 배포의 차이, 파일·음원·외부 데이터 접근, 서버나 DB 필요 여부, 로그인, 비용·사용량, 개인정보·저작권과 비밀키 보호를 해당하는 항목에 한해 검토하세요.
+가능한 경우 내 구상을 유지하세요. 어려운 기능이 있다면 먼저 이유와 대안, 원안과의 차이를 설명하세요. 교육 목표를 가장 잘 살리는 현실적인 수정안을 제시하고 그 수정안에 맞는 단계별 프롬프트까지 이번 답변에 이어서 작성하세요. 가정과 교사가 결정할 사항을 명시하고 유료 서비스나 다른 도구를 임의로 확정하지 마세요.
+
+[그다음 할 일 — 실제 제작 요청문]
+첫 단계에서 작동하는 작은 앱을 만들고, 핵심 기능, 자료 연결, 피드백, 예외 처리와 모바일 검수, 배포 및 수정 후 재배포 순으로 내 구상에 맞게 단계를 나누세요. 매 단계에 목표, 교사가 직접 준비하거나 결정할 것, 복사할 요청문, 화면에서 확인할 성공 기준, 실패 시 수정 요청 예시를 적으세요.
+단계마다 선택한 도구에 그대로 넣을 완전한 요청문 하나를 별도 코드 블록에 담으세요. 1단계는 새 프로젝트에서 시작하고, 이후에는 같은 프로젝트에서 이전 기능과 데이터를 유지하며 한 번에 한 가지씩 바꾸세요. 개인정보 없는 예시 데이터를 사용하세요.
+마지막에는 선택한 배포 서비스에 맞는 저장소 연결 방법, 빌드 명령, 배포 폴더, 공개 주소와 재배포 확인법을 안내하세요. 사람이 직접 로그인하거나 승인해야 하는 일은 코드 생성 요청과 구분하세요. 실제로 실행하지 않은 검사를 완료했다고 말하지 마세요.`
+}
+function mountIdea(section){
+ section.innerHTML=planningPage
+ $('#page').append(section)
+ state.idea??={}
+ const controls=planFields.map(([k,,,def])=>{
+  const el=$('#idea-'+k)
+  el.value=state.idea[k]??def??''
+  el.oninput=()=>{state.idea[k]=el.value;state.ok11=false;$('#ideaDone').checked=false;save();previewIdea();refresh()}
+  return el
+ })
+ function previewIdea(){
+  $('#idea-result').value=$('.ideaPrint').textContent=ideaPrompt()
+  $('#planHint').textContent=controls.every(c=>c.value.trim())?'복사한 전체 내용은 SenGPT로, SenGPT가 만든 단계별 요청은 제작 도구로 보냅니다.':'다섯 칸을 모두 채우면 복사할 수 있습니다.'
+ }
+ function ready(){
+  const empty=controls.find(c=>!c.value.trim())
+  if(!empty)return true
+  empty.focus();notify('빈칸을 먼저 채워 주세요.');return false
+ }
+ $('#copyPlan').onclick=async()=>{
+  if(!ready())return
+  try{await navigator.clipboard.writeText(ideaPrompt());notify('복사했습니다. SenGPT 새 대화에 붙여 넣으세요.')}
+  catch{$('#idea-result').select();notify('선택된 내용을 직접 복사하세요.')}
+ }
+ $('#ideaDone').checked=!!state.ok11
+ $('#ideaDone').onchange=e=>{if(e.target.checked&&!ready()){e.target.checked=false;return}state.ok11=e.target.checked;save();refresh()}
+ previewIdea()
+}
+pages.push(['내 웹앱 만들기'])
+
 let state={};try{state=JSON.parse(localStorage.guil26||'{}')}catch{}
 const save=()=>{try{localStorage.guil26=JSON.stringify(state)}catch{notify('저장 공간이 부족합니다. 프롬프트를 파일로 저장하세요.')} }
 const pad=i=>String(i).padStart(2,'0')
 let active=0,timer
 function notify(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3000)}
 function promptFor(i){
+ if(i===11)return ideaPrompt()
  let s=pages[i][7]||'수업 설계 메모'
  if(i===2)s+='\n수업 목표 및 기본 설정\n'+[state[0],state[1]].filter(Boolean).join('\n')
  return s+'\n\n내가 정한 내용\n'+(state[i]?.trim()||'〔여기에 내 요청을 한두 줄 작성하세요〕')
@@ -108,7 +185,7 @@ function promptFor(i){
 function refresh(){
  all('nav a').forEach((a,i)=>{a.classList.toggle('done',!!state['ok'+i]);a.querySelector('i').textContent=state['ok'+i]?'✓':pad(i);if(i===active)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')})
  const n=pages.filter((_,i)=>state['ok'+i]).length
- $('#count').textContent=n+' / 11';$('progress').value=n
+ $('#count').textContent=n+' / '+pages.length;$('progress').value=n
 }
 function show(){
  $('#myGoal').textContent=state[0]?.trim()||'00단계에 목표를 적으면 여기에 표시됩니다.'
@@ -120,11 +197,12 @@ pages.forEach(([name,title,body,prepared,choice,label,example,prompt],i)=>{
  $('nav').insertAdjacentHTML('beforeend','<a href="#'+i+'"><i></i>'+name+'</a>')
  $('select').add(new Option(pad(i)+' '+name,i))
  const s=document.createElement('section')
+ if(i===11)return mountIdea(s)
  s.innerHTML=(i?'<div class="eyebrow">STEP '+pad(i)+'　/　'+name+'</div><h1>'+title+'</h1>':'')+body+
  '<div class="pair"><div><b>강사가 준비한 것</b>'+prepared+'</div><div><b>내가 결정할 것</b>'+choice+'</div></div>'+
  '<div class="write"><h2>'+(prompt?'직접 쓰는 프롬프트':'나의 수업 설계 메모')+'</h2><label for="p'+i+'">'+label+'</label><textarea id="p'+i+'" rows="3" placeholder="'+example+'"></textarea><small>'+(prompt?'내가 쓴 내용이 공통 요청 뒤에 붙습니다. '+(i===2?'앞에서 적은 두 메모도 함께 들어갑니다.':'같은 AI Studio 프로젝트의 대화창을 사용하세요.'):'02단계의 첫 요청에 자동으로 합쳐집니다.')+'</small><pre></pre>'+(prompt?'<div class="row"><button class="primary copy">내 요청을 포함해 복사</button>'+(i===2?link(studio,'새 앱 시작'):link(studio+'?source=user','내 앱 목록'))+'</div>':'')+'</div>'+
  (i===8?gallery(2,9):i===9?gallery(10,18):'')+
- '<div class="bottom">'+(i?'<a class="btn" href="#'+(i-1)+'">← 이전</a>':'')+'<label><input type="checkbox"> 이 단계 완료</label>'+(i<10?'<a class="btn primary" href="#'+(i+1)+'">다음 · '+pages[i+1][0]+' →</a>':'<button class="primary finish">내 기록 내려받기</button>')+'</div>'
+ '<div class="bottom">'+(i?'<a class="btn" href="#'+(i-1)+'">← 이전</a>':'')+'<label><input type="checkbox"> 이 단계 완료</label>'+(i<pages.length-1?'<a class="btn primary" href="#'+(i+1)+'">다음 · '+pages[i+1][0]+' →</a>':'<button class="primary finish">내 기록 내려받기</button>')+'</div>'
  $('#page').append(s)
  const input=s.querySelector('textarea'),pre=s.querySelector('pre'),check=s.querySelector('[type=checkbox]')
  input.value=state[i]||'';pre.textContent=promptFor(i);check.checked=!!state['ok'+i]
