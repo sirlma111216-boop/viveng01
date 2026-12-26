@@ -102,18 +102,45 @@ const planFields=[
  ['host','배포할 서비스','배포할 사이트','Netlify'],
  ['story','내가 만들고 싶은 앱을 내 말로 설명하기','예) 고1 학생이 휴대폰으로 영어 일기를 한 문장씩 쓰는 앱을 만들고 싶어요. 첫 화면에는 오늘의 그림과 큰 입력칸이 있으면 좋겠어요. 학생이 확인을 누르면 정답을 먼저 보여 주지 말고 어색한 부분에 밑줄을 그어 주세요. 두 번 고친 뒤에는 처음 문장과 마지막 문장을 나란히 보고 싶어요. 수업이 끝나면 기록을 지울 수 있게 해 주세요.']
 ]
+const examplePlan={name:'문맥 탐정',core:'영어 지문에서 낱말의 뜻을 추론하고 근거 문장까지 골라야 정답으로 인정하기',tool:'Google AI Studio',host:'Netlify',story:'고1 영어 수업 마지막 5분에 휴대폰으로 풀게 하고 싶어요. 교사가 영어 지문을 붙여 넣고 단어를 고르면 AI가 우리말 뜻 보기 4개와 근거 문장, 해설을 자동으로 만들어 주고 선생님이 고쳐서 공유하면 좋겠어요. 학생은 링크로 들어와 노란색 단어의 뜻을 고르고 지문에서 근거 문장을 터치해요. 뜻만 맞히면 근거를 다시 찾게 하고 두 번 틀리면 단서와 한글 해석을 보여 주세요. 세 문제 뒤에 뜻과 근거 점수를 따로 보여 주고 틀린 것만 다시 풀게 해 주세요. 교사 화면에는 반 전체 오답 비율이 실시간으로 보이면 좋겠어요. 학생 가입 없이 무료로 쓰고 싶고 별도 서버나 API 키는 준비하기 어려워요.'}
+const exampleSteps=[
+ ['작은 앱 만들기',"'문맥 탐정' 모바일 웹앱을 만들어 줘. 고1용 예시 영어 지문 1개에 문제 3개를 코드에 넣어 줘. 문제마다 대상 단어는 노란색으로 표시해. 우리말 뜻 보기 4개를 큰 버튼으로 보여 주고, 지문은 문장 단위로 터치할 수 있게 해 줘. 뜻과 근거 문장이 모두 맞아야 정답이야. 로그인, 개인정보 입력, API 호출은 넣지 마.",'휴대폰 크기 미리보기에서 세 문제를 끝까지 풀 수 있습니다.','문장 터치가 안 돼. 문장마다 버튼처럼 눌리게 고쳐 줘.'],
+ ['피드백 규칙','기존 기능과 예시 데이터는 유지하고 피드백만 추가해 줘. 뜻만 맞으면 "근거를 다시 찾아보세요"라고 보여 줘. 두 번 틀리면 단서와 한글 해석을 보여 줘. 세 문제를 마치면 뜻 점수와 근거 점수를 따로 보여 주고, 틀린 문제만 다시 풀기 버튼과 문항별 O/X 요약을 보여 줘.','뜻만 맞힌 경우와 두 번 틀린 경우가 각각 따로 동작합니다.','두 번째 오답 뒤에 해석이 안 나와.'],
+ ['교사 화면과 AI 생성',"기존 기능은 유지하고 교사 모드를 추가해 줘. 지문을 붙여 넣고 단어를 고르면 Gemini가 뜻 보기 4개, 근거 문장, 단서, 해석, 해설을 만들고, 교사가 그 내용을 수정할 수 있게 해 줘. '공유 링크 만들기'를 누르면 문제 데이터를 URL 해시에 담아 줘. 학생 모드는 API를 호출하지 않아야 해. AI 생성이 실패하면 교사가 직접 입력할 수 있게 해 줘.",'만든 링크를 새 탭에서 열면 학생 화면이 나옵니다.','링크를 열면 빈 화면이 나와. 링크 해석 오류를 고쳐 줘.'],
+ ['예외 처리와 모바일 검수','기존 기능은 유지하고 예외 처리만 보강해 줘. 링크가 잘못되면 안내 문구를 보여 줘. 긴 지문도 360px 화면에서 스크롤이 되게 하고, 버튼은 최소 44px로 만들어 줘. 새로고침해도 진행 상황이 남도록 브라우저 저장소에 저장해 줘.','실제 휴대폰에서 링크를 열고 새로고침까지 해 봤을 때 정상 동작합니다. 이 검사는 선생님이 직접 해 보셔야 합니다.','보기 버튼이 화면 밖으로 잘려.'],
+ ['배포 준비','기존 기능은 유지하고 Netlify 정적 배포용으로 정리해 줘. 학생 모드는 API 키 없이 동작하게 하고, 빌드 명령과 출력 폴더를 README에 적어 줘.']
+]
 const planningPage=`
 <div class="hero"><div class="eyebrow">STEP 11　/　자율 실습</div><h1>이제 내가 만들고 싶은 앱을<br>설계할 차례입니다</h1><p>지금까지는 강사가 기능과 제작 순서를 정했습니다. 이번에는 내가 수업에서 겪은 문제부터 시작합니다.</p></div>
 `+box('처음부터 단계별 요청을 쓸 필요는 없습니다.',
  '<p>무엇을 먼저 만들고 언제 검사할지 한 번에 정하기는 어렵습니다. 동료 선생님에게 설명하듯 내 생각을 적으세요. SenGPT에 구현 가능성 검토와 제작 순서 설계를 맡기고, 답변에 담긴 요청을 하나씩 실제로 실행해 봅니다.</p><div class="route">내 아이디어 <span>→</span> SenGPT 검토 <span>→</span> 단계별 제작 <span>→</span> 배포</div>')+`
 <div class="pair"><div><b>강사가 준비한 것</b>아래 다섯 칸을 하나로 합쳐 SenGPT에 보낼 요청문을 만드는 양식입니다.</div><div><b>내가 결정할 것</b>수업에서 필요한 기능과 화면, 사용할 도구와 배포처를 고르세요. 듣기 앱과 전혀 다른 주제도 좋습니다.</div></div>
+<div class="panel detective"><div class="eyebrow">실제 연수 예시 · 고1 영어 독해</div>
+<h2>문맥 탐정 · 단어의 뜻을 어떻게 알아냈나요?</h2>
+<p>강사가 쓴 수업 구상과 SenGPT가 만든 다섯 단계를 비교해 보세요. ‘반 전체 오답 비율’이 2단계에서 어떻게 바뀌었나요?</p>
+<details><summary>강사가 직접 입력한 다섯 항목</summary>
+${planFields.map(([key,label])=>'<p><b>'+label+'</b><br>'+examplePlan[key]+'</p>').join('')}
+<p>첫 요청 도중 연결이 끊겨 마지막에 한 줄을 추가했습니다. 아래 원문에서 마지막 문장을 확인하세요.</p>
+<details><summary>SenGPT에 다시 보낸 전체 요청문</summary><div class="original">${buildIdeaPrompt(examplePlan)}\n\n연결이 끊겨서 다시 요청합니다. 검색이 불안정하면 미확인으로 표시하고, 전체를 2000자 내외 5단계로 간결하게 한 번에 답하세요.</div></details></details>
+<details><summary>SenGPT 실제 답변 · 5단계 프롬프트 원문</summary>
+<p><b>구현 가능성 검토 요약</b> · Claude Opus 5.5, 2026. 12. 26.</p>
+<p>SenGPT는 교사가 AI Studio 미리보기에서 문제를 만들고 학생은 링크로 풀도록 제안했습니다. 서버 없이 실시간 집계가 어려워 학생별 O/X 화면을 보고 교사가 직접 집계하는 방안을 제시했습니다.</p>
+<p>1단계만 새 프로젝트에서 시작하고, 2~5단계는 같은 프로젝트에 이어서 붙여 넣습니다.</p>
+${exampleSteps.map(([title,prompt,check,fix],i)=>`<div class="caseStep"><h3>${i+1}단계 – ${title}</h3>
+${i===2?'<p>미리 준비할 것: 저작권 문제가 없는 지문.</p>':''}
+<div class="original">${prompt}</div><button data-example="${i}">${i+1}단계 프롬프트 복사</button>
+${check?'<p><b>성공 기준</b> '+check+'<br><b>실패 시</b> “'+fix+'”</p>':''}</div>`).join('')}
+<p><b>강사 검토 메모</b> · SenGPT는 Netlify 공식 문서를 확인하지 못했습니다. 이 예시는 프롬프트 생성까지 확인했습니다. 제작할 때는 교사용 AI 기능을 학생용 배포본과 분리하고, 공유 링크가 배포 주소에서 열리는지 확인하세요. GitHub 연결과 재배포는 교안 08~10단계를 참고하세요.</p>
+</details></div>
 <div class="write"><h2>1. 어떤 웹앱을 만들고 싶으세요?</h2>
 <p>기본값은 Google AI Studio와 Netlify입니다. 평소 쓰는 도구와 배포 서비스가 있다면 직접 바꾸세요.</p>
 <div class="ideaFields">`+planFields.map(([k,title,hint],i)=>i===4?
  '<div class="story"><label for="idea-story">'+title+'</label><p class="muted">누가, 언제, 어떤 기기로 쓰나요? 첫 화면에는 무엇이 보이나요? 버튼을 누르면 무엇이 달라지나요? 필요한 자료, 피드백 방식, 저장할 결과와 예외 상황까지 구체적으로 적어 보세요.</p><textarea id="idea-story" rows="10" required placeholder="'+hint+'"></textarea></div>':
  '<div><label for="idea-'+k+'">'+title+'</label><input type="text" id="idea-'+k+'" required placeholder="'+hint+'"></div>').join('')+`
 </div><small>이 브라우저에 자동 저장됩니다. 학생 실명·연락처·비밀번호·API 키는 적지 마세요. 작성한 내용은 SenGPT로 자동 전송되지 않습니다.</small></div>
-<div class="panel"><h2>2. SenGPT에서 모델 고르기</h2>
+<div class="panel"><h2>2. 센스쿨에서 SenGPT 열고 모델 고르기</h2>
+<div class="modelPath"><b>센스쿨 로그인</b> → SenGPT 선택 → 새 대화</div>
+<p>아래 ‘SenGPT 열기’에서 웍스AI 로그인 화면이 보이면 센스쿨에 먼저 로그인한 뒤 센스쿨에서 SenGPT를 여세요.</p>
 <p>새 대화 입력창 오른쪽 아래에서 현재 모델 이름을 누르고 제공사를 선택합니다. 가급적 목록에 있는 최신 프론티어 모델을 고르세요.</p>
 <div class="modelPath"><b>현재 모델명 ▾</b> → Anthropic → <b>✓ Claude Opus 5.5</b></div>
 <p>찾아볼 예시로는 Claude Opus 5.5, GPT 6.2 Sol, Gemini 4 Carbon이 있습니다. 실제 목록과 이름은 계정과 시기에 따라 다를 수 있습니다. 예시가 없다면 사용 가능한 최신 고성능 모델을 선택하세요.</p>
@@ -121,11 +148,14 @@ const planningPage=`
 <div class="panel"><h2>3. 검토 결과를 읽고 한 단계씩 실행하기</h2>`+
 steps('맨 아래 요청문을 복사해 <b>SenGPT</b>에 붙여 넣고 전송하세요.','답변 앞부분에서 구현 가능 여부, 비용, 로그인 조건을 확인하세요. 어려운 기능이 있다면 제안받은 수정안이 내 수업 목표와 맞는지 살펴보세요.','답변에서 <b>1단계 구현 프롬프트만</b> 복사해 Google AI Studio의 새 앱 입력창에 붙여 넣으세요. 다른 도구를 골랐다면 해당 도구에서 시작하세요.','미리보기에서 직접 확인한 뒤 같은 프로젝트에 2단계 요청을 넣습니다. 막히면 오류와 기대한 동작을 먼저 설명하고, 해결 후 다음 단계로 넘어가세요.','선택한 서비스에 배포한 뒤 휴대폰으로 열고 동료에게 핵심 기능을 시연하세요.')+
 link(studio,'Google AI Studio 새 앱')+`</div>
-<div class="write"><h2>4. SenGPT에 보낼 요청문</h2><label for="idea-result">위에서 작성한 내용이 여기에 자동으로 합쳐집니다.</label><textarea id="idea-result" rows="17" readonly></textarea><pre class="ideaPrint"></pre>
+<div class="write"><h2>4. SenGPT에 보낼 요청문</h2><p>실습용 답변은 <b>5~7단계, 전체 2,000~3,000자 내외</b>로 요청합니다. 연결이 끊기면 기존 대화에 답변이 남았는지 먼저 확인하세요.</p><label for="idea-result">위에서 작성한 내용이 여기에 자동으로 합쳐집니다.</label><textarea id="idea-result" rows="17" readonly></textarea><pre class="ideaPrint"></pre>
 <div class="row"><button class="primary" id="copyPlan">전체 요청문 복사</button>`+link('https://gov.wrks.ai/','SenGPT 열기')+`</div><small id="planHint" aria-live="polite"></small></div>
 <div class="bottom"><a class="btn" href="#10">← 이전</a><label><input id="ideaDone" type="checkbox"> 자율 실습 완료</label><button class="primary finish">내 기록 내려받기</button></div>`
 function ideaPrompt(){
- const parts=planFields.map(([k,label,,def])=>label+' — '+((state.idea?.[k]??def??'').trim()||'〔직접 입력〕'))
+ return buildIdeaPrompt(state.idea)+'\n\n제작 과정은 5~7단계로 나누고 전체 답변은 2,000~3,000자 내외로 간결하게 한 번에 작성하세요. 검색이 불안정하면 미확인으로 표시하고 제작 프롬프트까지 이어서 작성하세요.'
+}
+function buildIdeaPrompt(idea){
+ const parts=planFields.map(([k,label,,def])=>label+' — '+((idea?.[k]??def??'').trim()||'〔직접 입력〕'))
  return `나는 수업용 웹앱을 직접 만드는 교사입니다. 아래 구상을 바탕으로 내가 선택한 바이브코딩 도구에 한 번에 하나씩 붙여 넣을 한국어 프롬프트를 만들어 주세요.
 
 [나의 구상]
@@ -143,6 +173,11 @@ ${parts.join('\n')}
 }
 function mountIdea(section){
  section.innerHTML=planningPage
+ section.querySelectorAll('[data-example]').forEach(button=>button.onclick=async()=>{
+  const source=button.previousElementSibling
+  try{await navigator.clipboard.writeText(source.textContent);notify('예시 프롬프트를 복사했습니다.')}
+  catch{window.getSelection().selectAllChildren(source);notify('선택된 내용을 직접 복사하세요.')}
+ })
  $('#page').append(section)
  state.idea??={}
  const controls=planFields.map(([k,,,def])=>{

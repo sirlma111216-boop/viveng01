@@ -17,3 +17,7 @@
 .ideaPrint{display:none}
 @media(max-width:650px){.ideaFields{grid-template-columns:1fr}}
 @media print{.ideaPrint{display:block}.ideaFields{display:none}.write:has(.ideaPrint){break-inside:auto}}
+.detective summary{cursor:pointer;color:#115992;font-weight:750;padding:14px 0;border-top:1px solid #dce6ef}
+.detective .original{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f7fc;padding:16px;border-radius:12px;margin:10px 0;line-height:1.8}
+.caseStep{border-top:1px solid #dce6ef;padding:14px 0;break-inside:avoid}
+.detective details[open]{padding-bottom:12px}
