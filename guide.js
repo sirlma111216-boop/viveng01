@@ -95,14 +95,67 @@ box('막혔을 때',tips('문항 수가 0이거나 음원이 안 들려요','01�
 '배포 후 확인할 항목과 문제 해결 순서를 준비했습니다.','내 학생에게 맞게 고칠 점 하나를 골라 같은 주소에 반영합니다.','수정 전과 수정 후가 분명히 보이는 요청을 적으세요.','예) 내 앱의 시작 버튼을 오늘의 듣기 10문제로 바꿔 줘.',
 `현재 동작과 문제은행 주소를 그대로 두고 아래 한 가지 수정만 적용해. npm run build 결과와 새로 확인할 항목을 알려 줘. 다음 GitHub 커밋 메시지를 한 줄로 제안해.`]
 ]
-const planFields=[
- ['name','웹앱 이름','가칭도 좋아요. 예) 한 문장 더'],
- ['core','가장 중요한 기능','예) 학생 영작을 받고 수정 힌트 주기'],
- ['tool','바이브코딩 도구','사용할 도구','Google AI Studio'],
- ['host','배포할 서비스','배포할 사이트','Netlify'],
- ['story','내가 만들고 싶은 앱을 내 말로 설명하기','예) 고1 학생이 휴대폰으로 영어 일기를 한 문장씩 쓰는 앱을 만들고 싶어요. 첫 화면에는 오늘의 그림과 큰 입력칸이 있으면 좋겠어요. 학생이 확인을 누르면 정답을 먼저 보여 주지 말고 어색한 부분에 밑줄을 그어 주세요. 두 번 고친 뒤에는 처음 문장과 마지막 문장을 나란히 보고 싶어요. 수업이 끝나면 기록을 지울 수 있게 해 주세요.']
+// [key, 질문, 예시, 형식, 기본값] · 형식: text, area, 또는 선택지 배열
+const prdGroups=[
+ ['A. 앱의 기본 정보','',[
+  ['name','만들고 싶은 앱의 이름은 무엇인가요?','예: 문맥 탐정','text'],
+  ['intro','이 앱을 한 문장으로 소개해 주세요.','예: 영어 지문에서 낱말의 뜻을 추론하고 근거 문장까지 찾는 앱','area'],
+  ['school','학교급','예: 고등학교','text'],
+  ['grade','학년','예: 1학년','text'],
+  ['subject','교과','예: 영어','text'],
+  ['topic','단원 또는 학습 주제','예: 문맥으로 어휘 뜻 추론하기','text']]],
+ ['B. 해결하려는 수업 문제','',[
+  ['problem','현재 수업에서 어떤 점이 가장 불편하거나 시간이 많이 걸리나요?','예: 학생들이 단어의 뜻은 맞혀도 지문 어디에서 짐작했는지 말하지 못한다.','area'],
+  ['goal','이 문제가 해결되면 수업이 어떻게 달라지면 좋겠나요?','예: 학생이 뜻을 고른 근거를 지문에서 찾아 설명한다.','area']]],
+ ['C. 주요 사용자','',[
+  ['users','이 앱을 주로 사용하는 사람은 누구인가요?','',['교사','학생','교사와 학생','기타']],
+  ['first','사용자가 이 앱에서 가장 먼저 하고 싶은 일은 무엇인가요?','예: 학생이 링크를 열고 노란색으로 표시된 단어의 뜻을 고른다.','area']]],
+ ['D. 핵심 기능 (최대 3개)','첫 번째 버전에서는 있으면 좋은 기능보다 반드시 필요한 기능만 고르세요.',[
+  ['core','핵심 기능 1','예: 단어의 뜻과 근거 문장을 모두 골라야 정답으로 인정하기','text'],
+  ['core2','핵심 기능 2','예: 두 번 틀리면 단서와 한글 해석 보여 주기','text'],
+  ['core3','핵심 기능 3','예: 틀린 문제만 다시 풀기','text'],
+  ['flow','앱을 사용하는 순서를 한 줄에 하나씩 적어 주세요.','예: 링크 열기\n지문 읽기\n뜻과 근거 문장 고르기\n결과 확인하기','area']]],
+ ['E. 화면과 결과','',[
+  ['screens','앱에는 어떤 화면이나 영역이 필요한가요?','예: 시작 화면, 지문과 문제 영역, 결과 영역','text'],
+  ['result','사용자가 마지막에 얻어야 하는 결과는 무엇인가요?','예: 뜻 점수와 근거 점수, 다시 풀 문제 목록','area'],
+  ['look','화면의 분위기나 디자인에 원하는 점이 있나요?','예: 한국어, 휴대폰에서 쓰기 편한 단순한 화면. 자세한 디자인은 12단계에서 정합니다.','area']]],
+ ['F. AI · 데이터 · 주의사항','',[
+  ['ai','생성형 AI 기능이 필요한가요?','',['필요함','필요하지 않음','아직 모르겠음']],
+  ['data','사용자의 정보를 저장해야 하나요?','',['저장하지 않음','기기에만 임시 저장','데이터베이스에 저장','아직 모르겠음']],
+  ['rules','반드시 지켜야 할 주의사항을 한 줄에 하나씩 적어 주세요.','예: 학생 실명을 입력하지 않는다.','area','학생 실명과 민감한 개인정보를 입력하지 않는다.\nAI 결과는 교사가 최종 검토한다.\n모바일에서도 사용할 수 있어야 한다.']]],
+ ['G. 제작 도구와 덧붙일 말','기본값은 Google AI Studio와 Netlify입니다. 평소 쓰는 도구가 있다면 바꾸세요.',[
+  ['tool','바이브코딩 도구','사용할 도구','text','Google AI Studio'],
+  ['host','배포할 서비스','배포할 사이트','text','Netlify'],
+  ['story','위 질문에 담지 못한 장면이나 조건이 있다면 자유롭게 적어 주세요.','예: 수업 마지막 5분에 휴대폰으로 풀게 하고 싶어요. 학생 가입 없이 무료로 쓰고 싶어요.','area']]]
 ]
-const examplePlan={name:'문맥 탐정',core:'영어 지문에서 낱말의 뜻을 추론하고 근거 문장까지 골라야 정답으로 인정하기',tool:'Google AI Studio',host:'Netlify',story:'고1 영어 수업 마지막 5분에 휴대폰으로 풀게 하고 싶어요. 교사가 영어 지문을 붙여 넣고 단어를 고르면 AI가 우리말 뜻 보기 4개와 근거 문장, 해설을 자동으로 만들어 주고 선생님이 고쳐서 공유하면 좋겠어요. 학생은 링크로 들어와 노란색 단어의 뜻을 고르고 지문에서 근거 문장을 터치해요. 뜻만 맞히면 근거를 다시 찾게 하고 두 번 틀리면 단서와 한글 해석을 보여 주세요. 세 문제 뒤에 뜻과 근거 점수를 따로 보여 주고 틀린 것만 다시 풀게 해 주세요. 교사 화면에는 반 전체 오답 비율이 실시간으로 보이면 좋겠어요. 학생 가입 없이 무료로 쓰고 싶고 별도 서버나 API 키는 준비하기 어려워요.'}
+const prdFields=prdGroups.flatMap(g=>g[2])
+const prdRequired=['name','intro','problem','users','core','result','ai','tool','host']
+const prdValue=(idea,key)=>(idea?.[key]??prdFields.find(f=>f[0]===key)[4]??'').trim()
+function buildPrd(idea){
+ const v=k=>prdValue(idea,k)||'작성되지 않음'
+ const lines=(keys,mark)=>{
+  const rows=keys.flatMap(k=>prdValue(idea,k).split('\n')).map(t=>t.trim()).filter(Boolean)
+  return rows.length?rows.map((t,i)=>(mark||(i+1)+'.')+' '+t).join('\n'):'작성되지 않음'
+ }
+ return [
+  '# '+(prdValue(idea,'name')||'앱 이름 미정')+' PRD',
+  '## 1. 한 줄 소개\n'+v('intro'),
+  '## 2. 수업 맥락\n- 학교급: '+v('school')+'\n- 학년: '+v('grade')+'\n- 교과: '+v('subject')+'\n- 단원/학습 주제: '+v('topic'),
+  '## 3. 해결하려는 문제\n'+v('problem'),
+  '## 4. 목표\n'+v('goal'),
+  '## 5. 주요 사용자\n'+v('users')+'\n- 가장 먼저 하고 싶은 일: '+v('first'),
+  '## 6. 핵심 기능\n'+lines(['core','core2','core3']),
+  '## 7. 사용자 흐름\n'+lines(['flow']),
+  '## 8. 화면 구성\n'+v('screens')+'\n- 분위기와 디자인: '+v('look'),
+  '## 9. 기대하는 결과\n'+v('result'),
+  '## 10. AI 기능\n'+v('ai'),
+  '## 11. 데이터 저장\n'+v('data'),
+  '## 12. 주의사항\n'+lines(['rules'],'-'),
+  '## 13. 제작 도구와 배포\n- 제작 도구: '+v('tool')+'\n- 배포 서비스: '+v('host'),
+  '## 14. 덧붙일 말\n'+v('story')
+ ].join('\n\n')
+}
+const examplePrd={name:'문맥 탐정',intro:'영어 지문에서 낱말의 뜻을 추론하고 근거 문장까지 찾는 앱',school:'고등학교',grade:'1학년',subject:'영어',topic:'문맥으로 어휘 뜻 추론하기',problem:'학생들이 단어의 뜻은 맞혀도 지문 어디에서 짐작했는지 말하지 못한다.',goal:'학생이 뜻을 고른 근거를 지문에서 찾아 설명한다.',users:'교사와 학생',first:'교사는 지문을 붙여 넣고 단어를 고른다. 학생은 링크로 들어와 노란색 단어의 뜻을 고른다.',core:'뜻과 근거 문장을 모두 골라야 정답으로 인정하기',core2:'뜻만 맞히면 근거를 다시 찾게 하고, 두 번 틀리면 단서와 한글 해석 보여 주기',core3:'AI가 만든 뜻 보기 4개, 근거 문장, 해설을 교사가 고쳐서 공유하기',flow:'교사가 지문을 넣고 문제를 만들어 링크로 공유한다\n학생이 링크를 열어 뜻을 고른다\n지문에서 근거 문장을 터치한다\n세 문제를 마치고 점수를 확인한다\n틀린 문제만 다시 푼다',screens:'교사용 문제 제작 화면, 학생용 풀이 화면, 결과 화면',result:'뜻 점수와 근거 점수, 다시 풀 문제',look:'휴대폰에서 쓰기 편한 화면',ai:'필요함',data:'아직 모르겠음',story:'고1 영어 수업 마지막 5분에 쓰고 싶어요. 교사 화면에는 반 전체 오답 비율이 실시간으로 보이면 좋겠어요. 학생 가입 없이 무료로 쓰고 싶고 별도 서버나 API 키는 준비하기 어려워요.'}
 const exampleSteps=[
  ['작은 앱 만들기',"'문맥 탐정' 모바일 웹앱을 만들어 줘. 고1용 예시 영어 지문 1개에 문제 3개를 코드에 넣어 줘. 문제마다 대상 단어는 노란색으로 표시해. 우리말 뜻 보기 4개를 큰 버튼으로 보여 주고, 지문은 문장 단위로 터치할 수 있게 해 줘. 뜻과 근거 문장이 모두 맞아야 정답이야. 로그인, 개인정보 입력, API 호출은 넣지 마.",'휴대폰 크기 미리보기에서 세 문제를 끝까지 풀 수 있습니다.','문장 터치가 안 돼. 문장마다 버튼처럼 눌리게 고쳐 줘.'],
  ['피드백 규칙','기존 기능과 예시 데이터는 유지하고 피드백만 추가해 줘. 뜻만 맞으면 "근거를 다시 찾아보세요"라고 보여 줘. 두 번 틀리면 단서와 한글 해석을 보여 줘. 세 문제를 마치면 뜻 점수와 근거 점수를 따로 보여 주고, 틀린 문제만 다시 풀기 버튼과 문항별 O/X 요약을 보여 줘.','뜻만 맞힌 경우와 두 번 틀린 경우가 각각 따로 동작합니다.','두 번째 오답 뒤에 해석이 안 나와.'],
@@ -110,101 +163,163 @@ const exampleSteps=[
  ['예외 처리와 모바일 검수','기존 기능은 유지하고 예외 처리만 보강해 줘. 링크가 잘못되면 안내 문구를 보여 줘. 긴 지문도 360px 화면에서 스크롤이 되게 하고, 버튼은 최소 44px로 만들어 줘. 새로고침해도 진행 상황이 남도록 브라우저 저장소에 저장해 줘.','실제 휴대폰에서 링크를 열고 새로고침까지 해 봤을 때 정상 동작합니다. 이 검사는 선생님이 직접 해 보셔야 합니다.','보기 버튼이 화면 밖으로 잘려.'],
  ['배포 준비','기존 기능은 유지하고 Netlify 정적 배포용으로 정리해 줘. 학생 모드는 API 키 없이 동작하게 하고, 빌드 명령과 출력 폴더를 README에 적어 줘.']
 ]
+function prdControl([key,label,hint,type]){
+ const title=label+(prdRequired.includes(key)?' <em>*</em>':'')
+ if(Array.isArray(type))return '<fieldset class="wide"><legend>'+title+'</legend>'+type.map(t=>'<label class="choice"><input type="radio" name="idea-'+key+'" value="'+t+'"> '+t+'</label>').join('')+'</fieldset>'
+ return '<div'+(type==='area'?' class="wide"':'')+'><label for="idea-'+key+'">'+title+'</label>'+(type==='area'?'<textarea id="idea-'+key+'" rows="'+(['flow','rules','story'].includes(key)?4:2)+'" placeholder="'+hint+'"></textarea>':'<input type="text" id="idea-'+key+'" placeholder="'+hint+'">')+'</div>'
+}
 const planningPage=`
-<div class="hero"><div class="eyebrow">STEP 11　/　자율 실습</div><h1>이제 내가 만들고 싶은 앱을<br>설계할 차례입니다</h1><p>지금까지는 강사가 기능과 제작 순서를 정했습니다. 이번에는 내가 수업에서 겪은 문제부터 시작합니다.</p></div>
-`+box('처음부터 단계별 요청을 쓸 필요는 없습니다.',
- '<p>무엇을 먼저 만들고 언제 검사할지 한 번에 정하기는 어렵습니다. 동료 선생님에게 설명하듯 내 생각을 적으세요. SenGPT에 구현 가능성 검토와 제작 순서 설계를 맡기고, 답변에 담긴 요청을 하나씩 실제로 실행해 봅니다.</p><div class="route">내 아이디어 <span>→</span> SenGPT 검토 <span>→</span> 단계별 제작 <span>→</span> 배포</div>')+`
-<div class="pair"><div><b>강사가 준비한 것</b>아래 다섯 칸을 하나로 합쳐 SenGPT에 보낼 요청문을 만드는 양식입니다.</div><div><b>내가 결정할 것</b>수업에서 필요한 기능과 화면, 사용할 도구와 배포처를 고르세요. 듣기 앱과 전혀 다른 주제도 좋습니다.</div></div>
-<div class="panel detective"><div class="eyebrow">실제 연수 예시 · 고1 영어 독해</div>
+<div class="hero"><div class="eyebrow">STEP 11　/　자율 실습</div><h1>PRD를 쓰고<br>내 웹앱을 만듭니다</h1><p>지금까지는 강사가 기능과 제작 순서를 정했습니다. 이번에는 내 수업의 문제에서 출발해 PRD를 쓰고, 생성형 챗봇과 함께 단계별 프롬프트로 바꿉니다.</p></div>
+<div class="panel"><h2>PRD란?</h2><div class="prdWords"><div><b>P</b>Product<br>제품</div><div><b>R</b>Requirements<br>요구사항</div><div><b>D</b>Document<br>문서</div></div>
+<p>PRD는 길고 어려운 개발 문서가 아닙니다. 무엇을, 왜, 누구를 위해 만들지 흔들리지 않게 붙잡아 주는 설계 기준입니다. 개발 용어를 몰라도 질문에 답하면 완성됩니다.</p>
+<div class="route">PRD 작성 <span>→</span> 챗봇이 점검하고 단계별 프롬프트 작성 <span>→</span> 한 단계씩 제작 <span>→</span> 디자인·폰트 <span>→</span> 배포</div></div>
+<div class="pair"><div><b>강사가 준비한 것</b>질문에 답하면 PRD로 정리하고, 챗봇에 보낼 요청문까지 합쳐 주는 양식입니다.</div><div><b>내가 결정할 것</b>해결할 수업 문제와 꼭 필요한 기능을 정하세요. 듣기 앱과 전혀 다른 주제도 좋습니다.</div></div>
+<div class="panel detective"><div class="eyebrow">강사 예시 · 고1 영어 독해</div>
 <h2>문맥 탐정 · 단어의 뜻을 어떻게 알아냈나요?</h2>
-<p>강사가 쓴 수업 구상과 SenGPT가 만든 다섯 단계를 비교해 보세요. ‘반 전체 오답 비율’이 2단계에서 어떻게 바뀌었나요?</p>
-<details><summary>강사가 직접 입력한 다섯 항목</summary>
-${planFields.map(([key,label])=>'<p><b>'+label+'</b><br>'+examplePlan[key]+'</p>').join('')}
-<p>첫 요청 도중 연결이 끊겨 마지막에 한 줄을 추가했습니다. 아래 원문에서 마지막 문장을 확인하세요.</p>
-<details><summary>SenGPT에 다시 보낸 전체 요청문</summary><div class="original">${buildIdeaPrompt(examplePlan)}\n\n연결이 끊겨서 다시 요청합니다. 검색이 불안정하면 미확인으로 표시하고, 전체를 2000자 내외 5단계로 간결하게 한 번에 답하세요.</div></details></details>
+<p>PRD와 챗봇이 만든 다섯 단계를 비교해 보세요. ‘반 전체 오답 비율’은 2단계에서 어떻게 바뀌었나요?</p>
+<details><summary>문맥 탐정 PRD 보기</summary><div class="original">${buildPrd(examplePrd)}</div></details>
 <details><summary>SenGPT 실제 답변 · 5단계 프롬프트 원문</summary>
 <p><b>구현 가능성 검토 요약</b> · Claude Opus 5.5, 2026. 12. 26.</p>
+<p>강사가 같은 구상을 짧은 다섯 항목으로 보냈을 때 받은 답변입니다. 위 PRD는 그 구상을 이번 양식에 맞춰 다시 정리한 것입니다.</p>
 <p>SenGPT는 교사가 AI Studio 미리보기에서 문제를 만들고 학생은 링크로 풀도록 제안했습니다. 서버 없이 실시간 집계가 어려워 학생별 O/X 화면을 보고 교사가 직접 집계하는 방안을 제시했습니다.</p>
 <p>1단계만 새 프로젝트에서 시작하고, 2~5단계는 같은 프로젝트에 이어서 붙여 넣습니다.</p>
 ${exampleSteps.map(([title,prompt,check,fix],i)=>`<div class="caseStep"><h3>${i+1}단계 – ${title}</h3>
 ${i===2?'<p>미리 준비할 것: 저작권 문제가 없는 지문.</p>':''}
-<div class="original">${prompt}</div><button data-example="${i}">${i+1}단계 프롬프트 복사</button>
+<div class="original">${prompt}</div><button data-copy>${i+1}단계 프롬프트 복사</button>
 ${check?'<p><b>성공 기준</b> '+check+'<br><b>실패 시</b> “'+fix+'”</p>':''}</div>`).join('')}
 <p><b>강사 검토 메모</b> · SenGPT는 Netlify 공식 문서를 확인하지 못했습니다. 이 예시는 프롬프트 생성까지 확인했습니다. 제작할 때는 교사용 AI 기능을 학생용 배포본과 분리하고, 공유 링크가 배포 주소에서 열리는지 확인하세요. GitHub 연결과 재배포는 교안 08~10단계를 참고하세요.</p>
 </details></div>
-<div class="write"><h2>1. 어떤 웹앱을 만들고 싶으세요?</h2>
-<p>기본값은 Google AI Studio와 Netlify입니다. 평소 쓰는 도구와 배포 서비스가 있다면 직접 바꾸세요.</p>
-<div class="ideaFields">`+planFields.map(([k,title,hint],i)=>i===4?
- '<div class="story"><label for="idea-story">'+title+'</label><p class="muted">누가, 언제, 어떤 기기로 쓰나요? 첫 화면에는 무엇이 보이나요? 버튼을 누르면 무엇이 달라지나요? 필요한 자료, 피드백 방식, 저장할 결과와 예외 상황까지 구체적으로 적어 보세요.</p><textarea id="idea-story" rows="10" required placeholder="'+hint+'"></textarea></div>':
- '<div><label for="idea-'+k+'">'+title+'</label><input type="text" id="idea-'+k+'" required placeholder="'+hint+'"></div>').join('')+`
-</div><small>이 브라우저에 자동 저장됩니다. 학생 실명·연락처·비밀번호·API 키는 적지 마세요. 작성한 내용은 SenGPT로 자동 전송되지 않습니다.</small></div>
-<div class="panel"><h2>2. 센스쿨에서 SenGPT 열고 모델 고르기</h2>
-<div class="modelPath"><b>센스쿨 로그인</b> → SenGPT 선택 → 새 대화</div>
-<p>아래 ‘SenGPT 열기’에서 웍스AI 로그인 화면이 보이면 센스쿨에 먼저 로그인한 뒤 센스쿨에서 SenGPT를 여세요.</p>
-<p>새 대화 입력창 오른쪽 아래에서 현재 모델 이름을 누르고 제공사를 선택합니다. 가급적 목록에 있는 최신 프론티어 모델을 고르세요.</p>
-<div class="modelPath"><b>현재 모델명 ▾</b> → Anthropic → <b>✓ Claude Opus 5.5</b></div>
-<p>찾아볼 예시로는 Claude Opus 5.5, GPT 6.2 Sol, Gemini 4 Carbon이 있습니다. 실제 목록과 이름은 계정과 시기에 따라 다를 수 있습니다. 예시가 없다면 사용 가능한 최신 고성능 모델을 선택하세요.</p>
-<small>관리자 설정에 따라 선택한 모델과 실제 응답 모델이 다를 수 있습니다. <a href="https://docs.wrks.ai/user-guide/specific-organizations/sengpt" target="_blank" rel="noopener">SenGPT 이용 안내 ↗</a></small></div>
-<div class="panel"><h2>3. 검토 결과를 읽고 한 단계씩 실행하기</h2>`+
-steps('맨 아래 요청문을 복사해 <b>SenGPT</b>에 붙여 넣고 전송하세요.','답변 앞부분에서 구현 가능 여부, 비용, 로그인 조건을 확인하세요. 어려운 기능이 있다면 제안받은 수정안이 내 수업 목표와 맞는지 살펴보세요.','답변에서 <b>1단계 구현 프롬프트만</b> 복사해 Google AI Studio의 새 앱 입력창에 붙여 넣으세요. 다른 도구를 골랐다면 해당 도구에서 시작하세요.','미리보기에서 직접 확인한 뒤 같은 프로젝트에 2단계 요청을 넣습니다. 막히면 오류와 기대한 동작을 먼저 설명하고, 해결 후 다음 단계로 넘어가세요.','선택한 서비스에 배포한 뒤 휴대폰으로 열고 동료에게 핵심 기능을 시연하세요.')+
-link(studio,'Google AI Studio 새 앱')+`</div>
-<div class="write"><h2>4. SenGPT에 보낼 요청문</h2><p>실습용 답변은 <b>5~7단계, 전체 2,000~3,000자 내외</b>로 요청합니다. 연결이 끊기면 기존 대화에 답변이 남았는지 먼저 확인하세요.</p><label for="idea-result">위에서 작성한 내용이 여기에 자동으로 합쳐집니다.</label><textarea id="idea-result" rows="17" readonly></textarea><pre class="ideaPrint"></pre>
-<div class="row"><button class="primary" id="copyPlan">전체 요청문 복사</button>`+link('https://gov.wrks.ai/','SenGPT 열기')+`</div><small id="planHint" aria-live="polite"></small></div>
-<div class="bottom"><a class="btn" href="#10">← 이전</a><label><input id="ideaDone" type="checkbox"> 자율 실습 완료</label><button class="primary finish">내 기록 내려받기</button></div>`
+<div class="write"><h2>1. 질문에 답하며 PRD 만들기</h2>
+<p><em>*</em> 표시는 꼭 답해 주세요. 나머지는 비워 두어도 됩니다.</p><p id="prdCount" class="prdCount" aria-live="polite"></p>
+${prdGroups.map(([title,help,fields])=>'<h3 class="prdGroup">'+title+'</h3>'+(help?'<p class="muted">'+help+'</p>':'')+'<div class="ideaFields">'+fields.map(prdControl).join('')+'</div>').join('')}
+<small>이 브라우저에 자동 저장됩니다. 학생 실명·연락처·비밀번호·API 키는 적지 마세요. 작성한 내용은 챗봇으로 자동 전송되지 않습니다.</small></div>
+<div class="write"><h2>2. 완성된 PRD 확인하기</h2><p>옆 선생님께 PRD를 보여 주세요. 설명을 덧붙이지 않아도 누가, 왜, 어떻게 쓰는 앱인지 이해하시나요? 부족한 부분은 위에서 고치면 바로 반영됩니다.</p>
+<pre id="prdView"></pre><button id="copyPrd">PRD만 복사</button></div>
+<div class="write"><h2>3. 챗봇에 PRD를 넣어 단계별 프롬프트 만들기</h2>
+<p>아래 요청문에는 내 PRD가 이미 들어 있습니다. 챗봇은 PRD에서 빠진 점을 먼저 짚고, 구현 가능성을 검토한 뒤 5~7단계 프롬프트를 작성합니다.</p>
+<div class="modelPath"><b>센스쿨 로그인</b> → SenGPT 선택 → 새 대화 → <b>모델명 ▾</b> → 최신 고성능 모델 선택</div>
+<p>강사 실습에서는 Anthropic의 Claude Opus 5.5를 골랐습니다. 목록은 계정과 시기에 따라 다를 수 있습니다. 평소 쓰는 다른 생성형 챗봇에 보내도 됩니다.</p>
+<p class="muted">‘SenGPT 열기’에서 웍스AI 로그인 화면이 보이면 센스쿨에 먼저 로그인한 뒤 센스쿨에서 SenGPT를 여세요. 관리자 설정에 따라 선택한 모델과 실제 응답 모델이 다를 수 있습니다. <a href="https://docs.wrks.ai/user-guide/specific-organizations/sengpt" target="_blank" rel="noopener">SenGPT 이용 안내 ↗</a></p>
+<label for="plan-request">챗봇에 보낼 전체 요청문</label><textarea id="plan-request" rows="17" readonly></textarea><pre class="ideaPrint"></pre>
+<div class="row"><button class="primary" id="copyPlan">PRD를 포함한 전체 요청문 복사</button>${link('https://gov.wrks.ai/','SenGPT 열기')}</div><small id="planHint" aria-live="polite"></small></div>
+<div class="panel"><h2>4. 단계별 프롬프트를 하나씩 실행하기</h2>`+
+steps('답변 앞부분에서 PRD 점검 결과와 구현 가능 여부, 비용, 로그인 조건을 확인하세요. 받아들일 점은 위 PRD에 반영하고, 크게 바뀌었다면 요청문을 다시 복사해 보냅니다.','답변에서 <b>1단계 구현 프롬프트만</b> 복사해 Google AI Studio의 새 앱 입력창에 붙여 넣으세요. 다른 도구를 골랐다면 해당 도구에서 시작하세요.','미리보기에서 직접 확인한 뒤 같은 프로젝트에 2단계 요청을 넣습니다. 막히면 오류와 기대한 동작을 먼저 설명하고, 해결 후 다음 단계로 넘어가세요.','첫 화면이 나왔다면 12단계에서 디자인과 폰트를 골라 같은 프로젝트에 적용하세요.','선택한 서비스에 배포한 뒤 휴대폰으로 열고 동료에게 핵심 기능을 시연하세요.')+
+link(studio,'Google AI Studio 새 앱')+`<p class="muted">연결이 끊기면 기존 대화에 답변이 남았는지 먼저 확인하세요.</p></div>
+<div class="bottom"><a class="btn" href="#10">← 이전</a><label><input id="ideaDone" type="checkbox"> 이 단계 완료</label><a class="btn primary" href="#12">다음 · 디자인·폰트 정하기 →</a></div>`
 function ideaPrompt(){
- return buildIdeaPrompt(state.idea)+'\n\n제작 과정은 5~7단계로 나누고 전체 답변은 2,000~3,000자 내외로 간결하게 한 번에 작성하세요. 검색이 불안정하면 미확인으로 표시하고 제작 프롬프트까지 이어서 작성하세요.'
-}
-function buildIdeaPrompt(idea){
- const parts=planFields.map(([k,label,,def])=>label+' — '+((idea?.[k]??def??'').trim()||'〔직접 입력〕'))
- return `나는 수업용 웹앱을 직접 만드는 교사입니다. 아래 구상을 바탕으로 내가 선택한 바이브코딩 도구에 한 번에 하나씩 붙여 넣을 한국어 프롬프트를 만들어 주세요.
+ return `나는 수업용 웹앱을 직접 만드는 교사입니다. 아래 PRD를 바탕으로 내가 선택한 바이브코딩 도구에 한 번에 하나씩 붙여 넣을 한국어 프롬프트를 만들어 주세요.
 
-[나의 구상]
-${parts.join('\n')}
+[나의 PRD]
+${buildPrd(state.idea)}
 
-[먼저 할 일 — 구현 가능성 조사]
-코드나 제작 프롬프트를 쓰기 전에 선택한 도구와 배포 서비스의 최신 공식 문서부터 찾아보세요. 확인한 문서 링크와 확인일을 밝히고, 검색할 수 없다면 그 사실과 확인이 필요한 부분을 표시하세요. 확인하지 않은 기능이나 지원 여부를 단정하지 마세요.
+[1. PRD 점검]
+PRD를 다시 쓰지 말고 잘된 점, 빠지거나 모호한 점, 개인정보·윤리 위험을 짧게 짚어 주세요. ‘작성되지 않음’이나 ‘아직 모르겠음’인 항목은 합리적인 가정을 세우고, 내가 결정해야 할 질문으로 표시하세요. 내 답을 기다리지 말고 다음 내용까지 이번 답변에 이어서 작성하세요.
+
+[2. 구현 가능성 조사]
+제작 프롬프트를 쓰기 전에 선택한 도구와 배포 서비스의 최신 공식 문서부터 찾아보세요. 확인한 문서 링크와 확인일을 밝히고, 검색할 수 없거나 불안정하면 미확인으로 표시하세요. 확인하지 않은 기능이나 지원 여부를 단정하지 마세요.
 기능별로 바로 가능 / 조건부 가능 / 현재 방식으로 어려움 / 확인 필요를 구분한 표를 작성하세요. 미리보기와 실제 배포의 차이, 파일·음원·외부 데이터 접근, 서버나 DB 필요 여부, 로그인, 비용·사용량, 개인정보·저작권과 비밀키 보호를 해당하는 항목에 한해 검토하세요.
-가능한 경우 내 구상을 유지하세요. 어려운 기능이 있다면 먼저 이유와 대안, 원안과의 차이를 설명하세요. 교육 목표를 가장 잘 살리는 현실적인 수정안을 제시하고 그 수정안에 맞는 단계별 프롬프트까지 이번 답변에 이어서 작성하세요. 가정과 교사가 결정할 사항을 명시하고 유료 서비스나 다른 도구를 임의로 확정하지 마세요.
+가능한 경우 PRD를 유지하세요. 어려운 기능이 있다면 이유와 대안, 원안과의 차이를 설명하고, 교육 목표를 가장 잘 살리는 현실적인 수정안에 맞춰 프롬프트를 작성하세요. 유료 서비스나 다른 도구를 임의로 확정하지 마세요.
 
-[그다음 할 일 — 실제 제작 요청문]
-첫 단계에서 작동하는 작은 앱을 만들고, 핵심 기능, 자료 연결, 피드백, 예외 처리와 모바일 검수, 배포 및 수정 후 재배포 순으로 내 구상에 맞게 단계를 나누세요. 매 단계에 목표, 교사가 직접 준비하거나 결정할 것, 복사할 요청문, 화면에서 확인할 성공 기준, 실패 시 수정 요청 예시를 적으세요.
-단계마다 선택한 도구에 그대로 넣을 완전한 요청문 하나를 별도 코드 블록에 담으세요. 1단계는 새 프로젝트에서 시작하고, 이후에는 같은 프로젝트에서 이전 기능과 데이터를 유지하며 한 번에 한 가지씩 바꾸세요. 개인정보 없는 예시 데이터를 사용하세요.
-마지막에는 선택한 배포 서비스에 맞는 저장소 연결 방법, 빌드 명령, 배포 폴더, 공개 주소와 재배포 확인법을 안내하세요. 사람이 직접 로그인하거나 승인해야 하는 일은 코드 생성 요청과 구분하세요. 실제로 실행하지 않은 검사를 완료했다고 말하지 마세요.`
+[3. 단계별 제작 프롬프트]
+첫 단계에서 작동하는 작은 앱을 만들고, 핵심 기능, 자료 연결, 피드백, 예외 처리와 모바일 검수, 배포 및 수정 후 재배포 순으로 PRD에 맞게 5~7단계로 나누세요. 매 단계에 목표, 교사가 직접 준비하거나 결정할 것, 복사할 요청문, 화면에서 확인할 성공 기준, 실패 시 수정 요청 예시를 적으세요.
+단계마다 선택한 도구에 그대로 넣을 완전한 요청문 하나를 별도 코드 블록에 담으세요. 도구는 이 PRD를 볼 수 없으므로 1단계 요청문에 앱의 목적, 사용자, 핵심 기능과 주의사항을 담으세요. 1단계는 새 프로젝트에서 시작하고, 이후에는 같은 프로젝트에서 이전 기능과 데이터를 유지하며 한 번에 한 가지씩 바꾸세요. 개인정보 없는 예시 데이터를 사용하세요.
+마지막에는 선택한 배포 서비스에 맞는 저장소 연결 방법, 빌드 명령, 배포 폴더, 공개 주소와 재배포 확인법을 안내하세요. 사람이 직접 로그인하거나 승인해야 하는 일은 코드 생성 요청과 구분하세요. 실제로 실행하지 않은 검사를 완료했다고 말하지 마세요.
+
+전체 답변은 2,000~3,000자 내외로 간결하게 한 번에 작성하세요.`
+}
+async function copyText(text,message,source){
+ try{await navigator.clipboard.writeText(text);notify(message)}
+ catch{source.select?source.select():getSelection().selectAllChildren(source);notify('선택된 내용을 직접 복사하세요.')}
+}
+function mountExamples(section){
+ section.querySelectorAll('[data-copy]').forEach(button=>button.onclick=()=>{
+  const source=button.previousElementSibling
+  copyText(source.textContent,'프롬프트를 복사했습니다.',source)
+ })
 }
 function mountIdea(section){
  section.innerHTML=planningPage
- section.querySelectorAll('[data-example]').forEach(button=>button.onclick=async()=>{
-  const source=button.previousElementSibling
-  try{await navigator.clipboard.writeText(source.textContent);notify('예시 프롬프트를 복사했습니다.')}
-  catch{window.getSelection().selectAllChildren(source);notify('선택된 내용을 직접 복사하세요.')}
- })
+ mountExamples(section)
  $('#page').append(section)
  state.idea??={}
- const controls=planFields.map(([k,,,def])=>{
-  const el=$('#idea-'+k)
-  el.value=state.idea[k]??def??''
-  el.oninput=()=>{state.idea[k]=el.value;state.ok11=false;$('#ideaDone').checked=false;save();previewIdea();refresh()}
-  return el
+ const missing=()=>prdRequired.filter(k=>!prdValue(state.idea,k))
+ const control=k=>$('#idea-'+k)||$('[name=idea-'+k+']')
+ if(missing().length)state.ok11=false
+ function preview(){
+  const left=missing().length
+  $('#prdView').textContent=buildPrd(state.idea)
+  $('#plan-request').value=$('.ideaPrint').textContent=ideaPrompt()
+  $('#prdCount').textContent='필수 항목 '+(prdRequired.length-left)+' / '+prdRequired.length+' 작성'
+  $('#planHint').textContent=left?'필수 항목을 모두 채우면 복사할 수 있습니다.':'전체 요청문은 챗봇으로, 챗봇이 만든 단계별 프롬프트는 제작 도구로 보냅니다.'
+ }
+ function update(key,value){
+  state.idea[key]=value;state.ok11=false;$('#ideaDone').checked=false
+  save();preview();refresh()
+ }
+ prdFields.forEach(([key,,,type])=>{
+  if(Array.isArray(type))return section.querySelectorAll('[name=idea-'+key+']').forEach(el=>{el.checked=el.value===state.idea[key];el.onchange=()=>update(key,el.value)})
+  const el=control(key)
+  el.value=state.idea[key]??prdFields.find(f=>f[0]===key)[4]??''
+  el.oninput=()=>update(key,el.value)
  })
- function previewIdea(){
-  $('#idea-result').value=$('.ideaPrint').textContent=ideaPrompt()
-  $('#planHint').textContent=controls.every(c=>c.value.trim())?'복사한 전체 내용은 SenGPT로, SenGPT가 만든 단계별 요청은 제작 도구로 보냅니다.':'다섯 칸을 모두 채우면 복사할 수 있습니다.'
- }
  function ready(){
-  const empty=controls.find(c=>!c.value.trim())
-  if(!empty)return true
-  empty.focus();notify('빈칸을 먼저 채워 주세요.');return false
+  const key=missing()[0]
+  if(!key)return true
+  control(key).focus();notify('필수 항목을 먼저 채워 주세요.');return false
  }
- $('#copyPlan').onclick=async()=>{
-  if(!ready())return
-  try{await navigator.clipboard.writeText(ideaPrompt());notify('복사했습니다. SenGPT 새 대화에 붙여 넣으세요.')}
-  catch{$('#idea-result').select();notify('선택된 내용을 직접 복사하세요.')}
- }
+ $('#copyPrd').onclick=()=>ready()&&copyText(buildPrd(state.idea),'PRD를 복사했습니다.',$('#prdView'))
+ $('#copyPlan').onclick=()=>ready()&&copyText(ideaPrompt(),'복사했습니다. 챗봇의 새 대화에 붙여 넣으세요.',$('#plan-request'))
  $('#ideaDone').checked=!!state.ok11
  $('#ideaDone').onchange=e=>{if(e.target.checked&&!ready()){e.target.checked=false;return}state.ok11=e.target.checked;save();refresh()}
- previewIdea()
+ preview()
 }
-pages.push(['내 웹앱 만들기'])
+const designPrompt=`첨부한 DESIGN.md를 이 프로젝트의 디자인 기준으로 사용해줘.
+색상, 글꼴, 간격, 카드와 버튼 스타일을 참고해서 지금 앱에 자연스럽게 적용해줘.
+기존 기능과 콘텐츠, 화면 구성은 그대로 두고, 모든 문구는 한국어로 유지해줘.
+원본 사이트의 로고, 브랜드 이름, 이미지는 복제하지 마.`
+const fontPrompt=()=>`첨부한 폰트 파일을 이 프로젝트에 적용해줘.
+폰트 이름: ${state.font?.trim()||'[다운로드한 폰트 이름]'}
+제목과 주요 섹션에만 이 폰트를 사용하고, 본문은 읽기 쉬운 한글 폰트를 유지해줘.
+한글이 없는 폰트라면 영문에만 사용하고 한글은 기본 폰트로 남겨줘.
+기존 레이아웃과 기능은 바꾸지 말고, 모바일에서도 잘 보이게 해줘.`
+const designShots=[
+ ['getdesign.md에서 디자인 찾기','getdesign.md에 접속한 뒤 디자인 목록을 살펴보는 버튼을 누릅니다. 앱의 내용과 똑같은 디자인이 아니어도 됩니다. 원하는 색상과 분위기가 비슷한 것을 고르세요.'],
+ ['마음에 드는 디자인 선택하기','디자인 목록에서 원하는 분위기를 고릅니다. 밝은 화면인지 어두운 화면인지, 차분한지 활기찬지부터 살펴보세요.'],
+ ['DESIGN.md 파일 내려받기','선택한 디자인의 상세 화면에서 Download DESIGN.md를 누릅니다. 색상, 글꼴, 간격, 버튼과 카드의 규칙이 정리된 파일입니다.'],
+ ['내려받은 파일 확인하기','다운로드 폴더에서 이름이 DESIGN으로 시작하고 확장자가 .md인 파일을 확인합니다. 내용을 고칠 필요는 없습니다.']]
+const designPage=`<div class="eyebrow">STEP 12　/　디자인·폰트 정하기</div><h1>디자인 준비하기, 폰트 정하기</h1>
+<p>앱의 기능을 정했다면 디자인과 글꼴의 방향을 간단히 골라 보세요. 11단계의 첫 화면이 나온 뒤 같은 프로젝트에 적용합니다.</p>
+<div class="pair"><div><b>강사가 준비한 것</b>디자인 파일과 폰트를 찾는 곳, 그대로 복사할 적용 프롬프트입니다.</div><div><b>내가 결정할 것</b>우리 학생에게 어울리는 분위기 하나와 제목용 폰트 하나를 고르세요.</div></div>
+<div class="panel"><div class="eyebrow">DESIGN.md 활용</div><h2>1. 내 맘에 드는 디자인 정하기</h2>
+<p>getdesign.md에서 마음에 드는 디자인의 DESIGN.md 파일을 내려받아 내 앱의 디자인 기준으로 쓸 수 있습니다. 파일을 첨부하면 색상, 글꼴, 간격과 버튼 모양을 한 번에 전달할 수 있습니다.</p>
+${link('https://getdesign.md/','getdesign.md 열기')}
+<div class="tip">DESIGN.md는 색상과 구성 원칙을 참고하는 자료입니다. 원본 사이트의 로고, 브랜드 이름, 사진과 문구는 그대로 복제하지 마세요.</div></div>
+${designShots.map(([h,t],i)=>'<figure><figcaption><h3><b>0'+(i+1)+'　</b>'+h+'</h3>'+t+'</figcaption><img loading="lazy" src="shots/gd0'+(i+1)+'.png" alt="'+h+'" tabindex="0"></figure>').join('')}
+<div class="write"><h3>05　프로젝트에 첨부하고 요청하기</h3><p>Google AI Studio 입력창의 <b>+</b> 버튼으로 DESIGN.md 파일을 추가하고 아래 프롬프트를 함께 보냅니다. 첨부가 되지 않으면 파일을 메모장으로 열어 내용을 프롬프트 아래에 붙여 넣으세요.</p>
+<pre>${designPrompt}</pre><button class="primary" data-copy>디자인 프롬프트 복사</button>
+<p class="after">적용한 뒤 기존 기능이 그대로 작동하는지, 휴대폰 화면에서도 잘 보이는지 확인하세요.</p></div>
+<div class="panel"><div class="eyebrow">폰트 파일 활용</div><h2>2. 내 맘에 드는 폰트 정하기</h2>
+<p>무료 폰트 사이트에서 원하는 글꼴을 내려받아 첨부하고, 앱에 적용해 달라고 요청할 수 있습니다.</p>
+<div class="fontSites"><a target="_blank" rel="noopener" href="https://fonts.google.com/">Google Fonts ↗<small>한글·영문 오픈 폰트</small></a><a target="_blank" rel="noopener" href="https://noonnu.cc/">눈누 ↗<small>다양한 무료 한글 폰트</small></a><a target="_blank" rel="noopener" href="https://www.fontsquirrel.com/">Font Squirrel ↗<small>다양한 영문 무료 폰트</small></a></div>
+${steps('무료 폰트 사이트에서 원하는 글꼴을 찾습니다.','사용 범위를 확인하고 폰트 파일을 내려받습니다. 웹에 알맞은 WOFF2나 WOFF를 먼저 고르고, 없으면 TTF나 OTF를 사용합니다.','폰트 파일을 제작 도구에 첨부한 뒤 아래 프롬프트를 보냅니다.')}
+<div class="tip">무료 폰트라도 웹 사용, 파일 변환, 재배포와 상업적 이용 범위가 다를 수 있습니다. 폰트마다 라이선스를 확인하세요.</div></div>
+<div class="write"><label for="fontName">내가 고른 폰트 이름</label><input type="text" id="fontName" placeholder="예: Gowun Dodum"><small>이름을 적으면 아래 프롬프트에 바로 들어갑니다.</small>
+<pre id="fontPrompt"></pre><button class="primary" data-copy>폰트 프롬프트 복사</button>
+<p class="after">폰트 파일이 첨부되지 않는다면 Google Fonts에 있는 글꼴을 고르세요. 프롬프트의 첫 줄을 “Google Fonts에서 아래 폰트를 불러와 적용해줘.”로 바꾸면 됩니다.</p></div>
+<div class="panel"><h2>처음에는 이렇게 적용하세요</h2><ul><li>제목용 폰트 1개만 먼저 선택하기</li><li>본문은 읽기 쉬운 기본 한글 폰트 유지하기</li><li>너무 많은 폰트를 한 화면에서 섞지 않기</li></ul><p>첫 프로젝트에서는 제목용 폰트 하나만 바꿔도 충분합니다.</p></div>
+<div class="bottom"><a class="btn" href="#11">← 이전</a><label><input id="designDone" type="checkbox"> 이 단계 완료</label><button class="primary finish">내 기록 내려받기</button></div>`
+function mountDesign(section){
+ section.innerHTML=designPage
+ mountExamples(section)
+ $('#page').append(section)
+ const name=$('#fontName'),show=()=>$('#fontPrompt').textContent=fontPrompt()
+ name.value=state.font||''
+ name.oninput=()=>{state.font=name.value;save();show()}
+ $('#designDone').checked=!!state.ok12
+ $('#designDone').onchange=e=>{state.ok12=e.target.checked;save();refresh()}
+ show()
+}
+pages.push(['내 웹앱 만들기'],['디자인·폰트 정하기'])
 
 let state={};try{state=JSON.parse(localStorage.guil26||'{}')}catch{}
 const save=()=>{try{localStorage.guil26=JSON.stringify(state)}catch{notify('저장 공간이 부족합니다. 프롬프트를 파일로 저장하세요.')} }
@@ -213,6 +328,7 @@ let active=0,timer
 function notify(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3000)}
 function promptFor(i){
  if(i===11)return ideaPrompt()
+ if(i===12)return designPrompt+'\n\n'+fontPrompt()
  let s=pages[i][7]||'수업 설계 메모'
  if(i===2)s+='\n수업 목표 및 기본 설정\n'+[state[0],state[1]].filter(Boolean).join('\n')
  return s+'\n\n내가 정한 내용\n'+(state[i]?.trim()||'〔여기에 내 요청을 한두 줄 작성하세요〕')
@@ -233,6 +349,7 @@ pages.forEach(([name,title,body,prepared,choice,label,example,prompt],i)=>{
  $('select').add(new Option(pad(i)+' '+name,i))
  const s=document.createElement('section')
  if(i===11)return mountIdea(s)
+ if(i===12)return mountDesign(s)
  s.innerHTML=(i?'<div class="eyebrow">STEP '+pad(i)+'　/　'+name+'</div><h1>'+title+'</h1>':'')+body+
  '<div class="pair"><div><b>강사가 준비한 것</b>'+prepared+'</div><div><b>내가 결정할 것</b>'+choice+'</div></div>'+
  '<div class="write"><h2>'+(prompt?'직접 쓰는 프롬프트':'나의 수업 설계 메모')+'</h2><label for="p'+i+'">'+label+'</label><textarea id="p'+i+'" rows="3" placeholder="'+example+'"></textarea><small>'+(prompt?'내가 쓴 내용이 공통 요청 뒤에 붙습니다. '+(i===2?'앞에서 적은 두 메모도 함께 들어갑니다.':'같은 AI Studio 프로젝트의 대화창을 사용하세요.'):'02단계의 첫 요청에 자동으로 합쳐집니다.')+'</small><pre></pre>'+(prompt?'<div class="row"><button class="primary copy">내 요청을 포함해 복사</button>'+(i===2?link(studio,'새 앱 시작'):link(studio+'?source=user','내 앱 목록'))+'</div>':'')+'</div>'+
@@ -331,7 +448,7 @@ fetch('/data/bank.json').then(r=>r.json()).then(b=>{if(b.items.length!==136)thro
  document.addEventListener('click',event=>{
   const el=event.target.closest('button,a,summary,input[type=checkbox],figure img')
   if(!el||el===toggle||el.id==='music'||el.disabled)return
-  sound(el.matches('a[href^="#"]')?'step':el.matches('.copy,#copyPlan,[data-example]')?'copy':'tap')
+  sound(el.matches('a[href^="#"]')?'step':el.matches('.copy,#copyPlan,#copyPrd,[data-copy]')?'copy':'tap')
  },true)
  document.querySelector('aside select').addEventListener('change',()=>sound('step'))
 })()
